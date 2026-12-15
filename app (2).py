@@ -228,8 +228,6 @@ page = st.sidebar.radio(
         "Components",
         "Attributes",
         "Relationships",
-        "Relationship Flowchart",
-        "Relationship Attributes",
         "Reports"
     ]
 )
