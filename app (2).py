@@ -55,6 +55,15 @@ st.write("Connections between electrical components (From → To).")
 
 st.dataframe(relationships, use_container_width=True)
 st.write("List of all identified electrical components.")
+# Relationship Attributes
+st.header("⚙️ Relationship Attributes")
+
+st.write("Additional details and specifications associated with electrical connections.")
+
+st.dataframe(
+    relationship_attributes,
+    use_container_width=True
+)
 
 # Search components
 search = st.text_input("Search by Component Name or ID")
