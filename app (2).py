@@ -480,6 +480,8 @@ elif page == "Attributes":
 
 
 # ----------------------------------
+
+# ----------------------------------
 # RELATIONSHIPS
 # ----------------------------------
 
@@ -491,146 +493,141 @@ elif page == "Relationships":
     )
 
     st.write(
-        "Explore connections between electrical components "
-        "and their From → To relationships."
+        "Search and explore electrical connections "
+        "between components."
     )
 
-    st.dataframe(
-        relationships,
-        use_container_width=True,
-        hide_index=True
-    )
-    # ----------------------------------
-# RELATIONSHIP FLOWCHART
-# ----------------------------------
-
-elif page == "Relationship Flowchart":
-
-    st.markdown(
-        '<div class="section-title">⚡ Electrical Relationship Flowchart</div>',
-        unsafe_allow_html=True
+    # SEARCH
+    search = st.text_input(
+        "🔍 Search Relationship",
+        placeholder="Search by Relationship ID or Component ID..."
     )
 
-    st.write(
-        "Visual representation of electrical connections "
-        "between identified components."
-    )
+    # FILTER OPTIONS
+    col1, col2 = st.columns(2)
 
-    st.warning(
-        "Note: All displayed relationships are pending verification "
-        "against the original Single Line Diagram."
-    )
+    with col1:
 
-    # Create component ID and name mapping
-
-    component_names = dict(
-        zip(
-            components["Component_ID"],
-            components["Component_Name"]
-        )
-    )
-
-    # Create Graphviz diagram
-
-    dot = """
-    digraph ElectroScan {
-
-        graph [
-            rankdir=TB,
-            bgcolor="white",
-            nodesep=0.5,
-            ranksep=0.8,
-            pad=0.3
-        ];
-
-        node [
-            shape=box,
-            style="rounded,filled",
-            fillcolor="#EAF2FF",
-            color="#2563EB",
-            fontcolor="#14213D",
-            fontname="Arial",
-            fontsize=11,
-            margin=0.2
-        ];
-
-        edge [
-            color="#2563EB",
-            fontcolor="#334155",
-            fontname="Arial",
-            fontsize=9,
-            arrowsize=0.8
-        ];
-    """
-
-    # Add components as nodes
-
-    connected_ids = set(
-        relationships["From_Component_ID"].dropna()
-    ) | set(
-        relationships["To_Component_ID"].dropna()
-    )
-
-    for component_id in connected_ids:
-
-        name = component_names.get(
-            component_id,
-            "Unknown Component"
+        relationship_types = ["All"] + sorted(
+            relationships["Relationship_Type"]
+            .dropna()
+            .unique()
+            .tolist()
         )
 
-        label = f"{component_id}\\n{name}"
-
-        dot += f'"{component_id}" [label="{label}"];\\n'
-
-    # Add electrical connections
-
-    for _, row in relationships.iterrows():
-
-        source = str(row["From_Component_ID"])
-        target = str(row["To_Component_ID"])
-
-        relationship_type = str(
-            row["Relationship_Type"]
+        selected_type = st.selectbox(
+            "Relationship Type",
+            relationship_types
         )
 
-        connection = str(
-            row["Connection_Details"]
+    with col2:
+
+        statuses = ["All"] + sorted(
+            relationships["Verification_Status"]
+            .dropna()
+            .unique()
+            .tolist()
         )
 
-        edge_label = (
-            relationship_type + "\\n" + connection
+        selected_status = st.selectbox(
+            "Verification Status",
+            statuses
         )
 
-        dot += (
-            f'"{source}" -> "{target}" '
-            f'[label="{edge_label}"];\\n'
-        )
+    # FILTER DATA
+    filtered_relationships = relationships.copy()
 
-    dot += "}"
+    if search:
 
-    # Display flowchart
+        filtered_relationships = filtered_relationships[
+            filtered_relationships.astype(str).apply(
+                lambda row: row.str.contains(
+                    search,
+                    case=False,
+                    na=False
+                ).any(),
+                axis=1
+            )
+        ]
 
-    st.graphviz_chart(
-        dot,
-        use_container_width=True
+    if selected_type != "All":
+
+        filtered_relationships = filtered_relationships[
+            filtered_relationships["Relationship_Type"]
+            == selected_type
+        ]
+
+    if selected_status != "All":
+
+        filtered_relationships = filtered_relationships[
+            filtered_relationships["Verification_Status"]
+            == selected_status
+        ]
+
+    # SUMMARY
+    st.markdown("---")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Matching Relationships",
+        len(filtered_relationships)
     )
 
-    st.markdown("### 📋 Connection Details")
-
-    st.dataframe(
-        relationships[
-            [
-                "Relationship_ID",
-                "From_Component_ID",
-                "To_Component_ID",
-                "Relationship_Type",
-                "Connection_Details",
-                "Verification_Status"
-            ]
-        ],
-        use_container_width=True,
-        hide_index=True
+    col2.metric(
+        "Total Relationships",
+        len(relationships)
     )
+
+    # CONNECTION DETAILS
+    st.markdown("### 🔌 Connection Details")
+
+    if not filtered_relationships.empty:
+
+        display_data = filtered_relationships.copy()
+
+        # Convert component IDs into readable names
+        component_names = dict(
+            zip(
+                components["Component_ID"],
+                components["Component_Name"]
+            )
+        )
+
+        display_data["From Component"] = (
+            display_data["From_Component_ID"]
+            .map(component_names)
+            .fillna(display_data["From_Component_ID"])
+        )
+
+        display_data["To Component"] = (
+            display_data["To_Component_ID"]
+            .map(component_names)
+            .fillna(display_data["To_Component_ID"])
+        )
+
+        st.dataframe(
+            display_data[
+                [
+                    "Relationship_ID",
+                    "From Component",
+                    "To Component",
+                    "Relationship_Type",
+                    "Connection_Details",
+                    "Verification_Status"
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+
+        st.warning(
+            "No matching relationships found. "
+            "Try different search terms or filters."
+        )
+
 
 
 # ----------------------------------
