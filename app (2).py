@@ -80,3 +80,13 @@ if search:
     st.dataframe(filtered_components, use_container_width=True)
 else:
     st.dataframe(components, use_container_width=True)
+    # Download Excel File
+st.header("📥 Download Extracted Data")
+
+with open(file_path, "rb") as file:
+    st.download_button(
+        label="Download Excel Report",
+        data=file,
+        file_name="ElectroScan_Report.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
