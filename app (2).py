@@ -40,3 +40,23 @@ col3.metric("Total Relationships", len(relationships))
 col4.metric("Relationship Attributes", len(relationship_attributes))
 
 st.success("Excel data connected successfully!")
+# Components Details
+st.header("🔌 Components Details")
+
+st.write("List of all identified electrical components.")
+
+# Search components
+search = st.text_input("Search by Component Name or ID")
+
+if search:
+    filtered_components = components[
+        components.astype(str).apply(
+            lambda row: row.str.contains(
+                search, case=False
+            ).any(),
+            axis=1
+        )
+    ]
+    st.dataframe(filtered_components, use_container_width=True)
+else:
+    st.dataframe(components, use_container_width=True)
