@@ -108,6 +108,49 @@ st.markdown("""
     border: 1px solid #E2E8F0;
     border-radius: 10px;
 }
+/* Main page text */
+.stApp,
+.stApp p,
+.stApp label,
+.stApp li,
+.stMarkdown,
+.stMarkdown p,
+.stMarkdown li {
+    color: #334155 !important;
+}
+
+/* Information card */
+.info-card {
+    background-color: #FFFFFF !important;
+    color: #1E293B !important;
+    padding: 24px !important;
+    border-radius: 12px !important;
+    border: 1px solid #E2E8F0 !important;
+    border-left: 5px solid #2563EB !important;
+    line-height: 1.8 !important;
+}
+
+/* Information card headings and descriptions */
+.info-card h3,
+.info-card b,
+.info-card p {
+    color: #14213D !important;
+}
+
+/* Section headings */
+.section-title {
+    color: #14213D !important;
+}
+
+/* Sidebar remains dark */
+[data-testid="stSidebar"] {
+    background-color: #14213D !important;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {
+    color: #FFFFFF !important;
+}
 
 </style>
 """, unsafe_allow_html=True)
