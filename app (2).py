@@ -48,6 +48,12 @@ st.header("📋 Attributes Details")
 st.write("Electrical attributes extracted from the SLD.")
 
 st.dataframe(attributes, use_container_width=True)
+# Electrical Relationships
+st.header("🔗 Electrical Relationships")
+
+st.write("Connections between electrical components (From → To).")
+
+st.dataframe(relationships, use_container_width=True)
 st.write("List of all identified electrical components.")
 
 # Search components
