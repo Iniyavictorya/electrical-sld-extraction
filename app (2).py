@@ -42,7 +42,12 @@ col4.metric("Relationship Attributes", len(relationship_attributes))
 st.success("Excel data connected successfully!")
 # Components Details
 st.header("🔌 Components Details")
+# Attributes Details
+st.header("📋 Attributes Details")
 
+st.write("Electrical attributes extracted from the SLD.")
+
+st.dataframe(attributes, use_container_width=True)
 st.write("List of all identified electrical components.")
 
 # Search components
