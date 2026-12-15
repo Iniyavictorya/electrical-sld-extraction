@@ -5,7 +5,7 @@ import pandas as pd
 # Page configuration
 st.set_page_config(
     page_title="ElectroScan",
-    page_icon="⚡",
+    page_icon="📈",
     layout="wide"
 )
 
@@ -21,7 +21,7 @@ relationship_attributes = pd.read_excel(
 )
 
 # Website heading
-st.title("⚡ Electrical SLD Component Extraction")
+st.title(" 📈 ElectroScan")
 st.subheader("EYE HOSPITAL")
 
 st.write(
@@ -30,7 +30,7 @@ st.write(
 )
 
 # Dashboard
-st.header("Project Dashboard")
+st.header("ElectroScan Dashboard")
 
 col1, col2, col3, col4 = st.columns(4)
 
