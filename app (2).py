@@ -482,6 +482,7 @@ elif page == "Attributes":
 # ----------------------------------
 
 # ----------------------------------
+
 # RELATIONSHIPS
 # ----------------------------------
 
@@ -579,6 +580,14 @@ elif page == "Relationships":
         len(relationships)
     )
 
+    # COMPONENT NAME MAPPING
+    component_names = dict(
+        zip(
+            components["Component_ID"].astype(str),
+            components["Component_Name"].astype(str)
+        )
+    )
+
     # CONNECTION DETAILS
     st.markdown("### 🔌 Connection Details")
 
@@ -586,22 +595,16 @@ elif page == "Relationships":
 
         display_data = filtered_relationships.copy()
 
-        # Convert component IDs into readable names
-        component_names = dict(
-            zip(
-                components["Component_ID"],
-                components["Component_Name"]
-            )
-        )
-
         display_data["From Component"] = (
             display_data["From_Component_ID"]
+            .astype(str)
             .map(component_names)
             .fillna(display_data["From_Component_ID"])
         )
 
         display_data["To Component"] = (
             display_data["To_Component_ID"]
+            .astype(str)
             .map(component_names)
             .fillna(display_data["To_Component_ID"])
         )
@@ -628,29 +631,149 @@ elif page == "Relationships":
             "Try different search terms or filters."
         )
 
+    # ----------------------------------
+    # SELECTED COMPONENT FLOWCHART
+    # ----------------------------------
 
+    st.markdown("---")
 
-# ----------------------------------
-# RELATIONSHIP ATTRIBUTES
-# ----------------------------------
-
-elif page == "Relationship Attributes":
-
-    st.markdown(
-        '<div class="section-title">⚙️ Relationship Attributes</div>',
-        unsafe_allow_html=True
-    )
+    st.markdown("### 📊 Selected Component Flowchart")
 
     st.write(
-        "Additional details and specifications associated "
-        "with electrical connections."
+        "Select an electrical component to view "
+        "its incoming and outgoing connections."
     )
 
-    st.dataframe(
-        relationship_attributes,
-        use_container_width=True,
-        hide_index=True
-    )
+    if not components.empty:
+
+        component_ids = components["Component_ID"].astype(str).tolist()
+
+        selected_component = st.selectbox(
+            "Select Component",
+            component_ids,
+            format_func=lambda x: (
+                f"{x} - {component_names.get(x, x)}"
+            ),
+            key="relationship_flowchart_component"
+        )
+
+        # FIND DIRECT CONNECTIONS
+        flow_data = relationships[
+            (
+                relationships["From_Component_ID"].astype(str)
+                == selected_component
+            )
+            |
+            (
+                relationships["To_Component_ID"].astype(str)
+                == selected_component
+            )
+        ].copy()
+
+        if not flow_data.empty:
+
+            st.success(
+                f"Showing connections for: "
+                f"{component_names.get(selected_component, selected_component)}"
+            )
+
+            # CREATE GRAPH
+            graph = """
+            digraph ElectricalFlow {
+                rankdir=LR;
+                bgcolor="transparent";
+                node [shape=box, style="rounded,filled",
+                      fillcolor="#EAF2FF", color="#2563EB",
+                      fontname="Arial", fontsize=11,
+                      margin="0.18,0.12"];
+                edge [color="#64748B", arrowsize=0.8,
+                      fontname="Arial", fontsize=9];
+            """
+
+            # ADD SELECTED COMPONENT
+            graph += f'''
+                "{selected_component}" [
+                    label="{component_names.get(selected_component, selected_component)}\\n(Selected)",
+                    fillcolor="#1E3A8A",
+                    fontcolor="white",
+                    color="#1E3A8A",
+                    penwidth=2
+                ];
+            '''
+
+            # ADD CONNECTED COMPONENTS AND EDGES
+            for _, row in flow_data.iterrows():
+
+                from_id = str(row["From_Component_ID"])
+                to_id = str(row["To_Component_ID"])
+
+                from_name = component_names.get(from_id, from_id)
+                to_name = component_names.get(to_id, to_id)
+
+                # Escape special characters in labels
+                from_name = (
+                    from_name.replace("\\", "\\\\")
+                    .replace('"', '\\"')
+                    .replace("\n", " ")
+                )
+
+                to_name = (
+                    to_name.replace("\\", "\\\\")
+                    .replace('"', '\\"')
+                    .replace("\n", " ")
+                )
+
+                if from_id != selected_component:
+
+                    graph += f'''
+                        "{from_id}" [
+                            label="{from_name}",
+                            fillcolor="#EAF2FF"
+                        ];
+                    '''
+
+                if to_id != selected_component:
+
+                    graph += f'''
+                        "{to_id}" [
+                            label="{to_name}",
+                            fillcolor="#EAF2FF"
+                        ];
+                    '''
+
+                graph += f'''
+                    "{from_id}" -> "{to_id}" [
+                        label="{str(row["Relationship_Type"]).replace('"', '')}"
+                    ];
+                '''
+
+            graph += "}"
+
+            # DISPLAY FLOWCHART
+            st.graphviz_chart(
+                graph,
+                use_container_width=True
+            )
+
+            st.caption(
+                "The highlighted blue component is selected. "
+                "Arrows indicate the direction of the electrical relationship."
+            )
+
+            st.info(
+                f"Total direct connections: {len(flow_data)}"
+            )
+
+        else:
+
+            st.warning(
+                "No connections found for this component."
+            )
+
+    else:
+
+        st.warning("No components available to display.")
+
 
 
 # ----------------------------------
