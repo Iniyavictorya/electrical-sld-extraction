@@ -228,6 +228,7 @@ page = st.sidebar.radio(
         "Components",
         "Attributes",
         "Relationships",
+        "Relationship Flowchart",
         "Relationship Attributes",
         "Reports"
     ]
@@ -426,6 +427,137 @@ elif page == "Relationships":
 
     st.dataframe(
         relationships,
+        use_container_width=True,
+        hide_index=True
+    )
+    # ----------------------------------
+# RELATIONSHIP FLOWCHART
+# ----------------------------------
+
+elif page == "Relationship Flowchart":
+
+    st.markdown(
+        '<div class="section-title">⚡ Electrical Relationship Flowchart</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Visual representation of electrical connections "
+        "between identified components."
+    )
+
+    st.warning(
+        "Note: All displayed relationships are pending verification "
+        "against the original Single Line Diagram."
+    )
+
+    # Create component ID and name mapping
+
+    component_names = dict(
+        zip(
+            components["Component_ID"],
+            components["Component_Name"]
+        )
+    )
+
+    # Create Graphviz diagram
+
+    dot = """
+    digraph ElectroScan {
+
+        graph [
+            rankdir=TB,
+            bgcolor="white",
+            nodesep=0.5,
+            ranksep=0.8,
+            pad=0.3
+        ];
+
+        node [
+            shape=box,
+            style="rounded,filled",
+            fillcolor="#EAF2FF",
+            color="#2563EB",
+            fontcolor="#14213D",
+            fontname="Arial",
+            fontsize=11,
+            margin=0.2
+        ];
+
+        edge [
+            color="#2563EB",
+            fontcolor="#334155",
+            fontname="Arial",
+            fontsize=9,
+            arrowsize=0.8
+        ];
+    """
+
+    # Add components as nodes
+
+    connected_ids = set(
+        relationships["From_Component_ID"].dropna()
+    ) | set(
+        relationships["To_Component_ID"].dropna()
+    )
+
+    for component_id in connected_ids:
+
+        name = component_names.get(
+            component_id,
+            "Unknown Component"
+        )
+
+        label = f"{component_id}\\n{name}"
+
+        dot += f'"{component_id}" [label="{label}"];\\n'
+
+    # Add electrical connections
+
+    for _, row in relationships.iterrows():
+
+        source = str(row["From_Component_ID"])
+        target = str(row["To_Component_ID"])
+
+        relationship_type = str(
+            row["Relationship_Type"]
+        )
+
+        connection = str(
+            row["Connection_Details"]
+        )
+
+        edge_label = (
+            relationship_type + "\\n" + connection
+        )
+
+        dot += (
+            f'"{source}" -> "{target}" '
+            f'[label="{edge_label}"];\\n'
+        )
+
+    dot += "}"
+
+    # Display flowchart
+
+    st.graphviz_chart(
+        dot,
+        use_container_width=True
+    )
+
+    st.markdown("### 📋 Connection Details")
+
+    st.dataframe(
+        relationships[
+            [
+                "Relationship_ID",
+                "From_Component_ID",
+                "To_Component_ID",
+                "Relationship_Type",
+                "Connection_Details",
+                "Verification_Status"
+            ]
+        ],
         use_container_width=True,
         hide_index=True
     )
