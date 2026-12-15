@@ -1,40 +1,185 @@
+```python
 import streamlit as st
 import pandas as pd
 
-# Page configuration
+# ----------------------------------
+# PAGE CONFIGURATION
+# ----------------------------------
+
 st.set_page_config(
-    page_title="ElectroScan",
+    page_title="ElectroScan | EYE HOSPITAL",
     page_icon="⚡",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Load Excel workbook
+# ----------------------------------
+# CUSTOM CSS
+# ----------------------------------
+
+st.markdown("""
+<style>
+
+.stApp {
+    background-color: #F4F7FB;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #14213D;
+}
+
+[data-testid="stSidebar"] * {
+    color: white !important;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: #40516D;
+}
+
+.main-title {
+    font-size: 34px;
+    font-weight: 800;
+    color: #14213D;
+    margin-bottom: 0px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #64748B;
+    margin-bottom: 25px;
+}
+
+.section-title {
+    color: #14213D;
+    font-size: 25px;
+    font-weight: 700;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+.metric-card {
+    background-color: white;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0px 3px 12px rgba(15, 23, 42, 0.05);
+    margin-bottom: 15px;
+}
+
+.metric-label {
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.metric-value {
+    color: #14213D;
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 8px;
+}
+
+.info-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 5px solid #2563EB;
+    margin-top: 15px;
+    box-shadow: 0px 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.stButton button,
+.stDownloadButton button {
+    background-color: #2563EB;
+    color: white;
+    border-radius: 8px;
+    border: none;
+    padding: 10px 20px;
+    font-weight: 600;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover {
+    background-color: #1D4ED8;
+    color: white;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ----------------------------------
+# LOAD EXCEL DATA
+# ----------------------------------
+
 file_path = "Electrical_SLD_Extraction (1).xlsx"
 
-components = pd.read_excel(file_path, sheet_name="Components")
-attributes = pd.read_excel(file_path, sheet_name="Attributes")
-relationships = pd.read_excel(file_path, sheet_name="Relationships")
+try:
+    components = pd.read_excel(
+        file_path,
+        sheet_name="Components"
+    )
 
-relationship_attributes = pd.read_excel(
-    file_path,
-    sheet_name="Relationship_Attributes"
+    attributes = pd.read_excel(
+        file_path,
+        sheet_name="Attributes"
+    )
+
+    relationships = pd.read_excel(
+        file_path,
+        sheet_name="Relationships"
+    )
+
+    relationship_attributes = pd.read_excel(
+        file_path,
+        sheet_name="Relationship_Attributes"
+    )
+
+except Exception as e:
+    st.error("Unable to load Excel data.")
+    st.code(str(e))
+    st.stop()
+
+
+# ----------------------------------
+# HEADER
+# ----------------------------------
+
+st.markdown(
+    '<div class="main-title">⚡ ElectroScan</div>',
+    unsafe_allow_html=True
 )
 
-# Website heading
-st.title("⚡ ElectroScan")
-st.subheader("EYE HOSPITAL")
-
-st.write(
-    "An automated electrical component extraction "
-    "and relationship identification system."
+st.markdown(
+    '<div class="subtitle">'
+    'Electrical Component Extraction & Relationship Analysis System'
+    '</div>',
+    unsafe_allow_html=True
 )
 
-# Sidebar Navigation
-st.sidebar.title("⚡ ElectroScan")
-st.sidebar.write("Navigation")
+# ----------------------------------
+# SIDEBAR NAVIGATION
+# ----------------------------------
+
+st.sidebar.markdown(
+    "<h1 style='color:white;'>⚡ ElectroScan</h1>",
+    unsafe_allow_html=True
+)
+
+st.sidebar.markdown(
+    "<p style='color:#CBD5E1;'>EYE HOSPITAL</p>",
+    unsafe_allow_html=True
+)
+
+st.sidebar.markdown("---")
 
 page = st.sidebar.radio(
-    "Select a Section",
+    "NAVIGATION",
     [
         "Dashboard",
         "Components",
@@ -45,72 +190,214 @@ page = st.sidebar.radio(
     ]
 )
 
-# DASHBOARD PAGE
+st.sidebar.markdown("---")
+
+st.sidebar.caption("Electrical SLD Analysis Platform")
+
+
+# ----------------------------------
+# DASHBOARD
+# ----------------------------------
+
 if page == "Dashboard":
 
-    st.header("📊 ElectroScan Dashboard")
+    st.markdown(
+        '<div class="section-title">📊 Dashboard Overview</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Monitor extracted electrical components, "
+        "attributes and their relationships."
+    )
+
+    # METRIC CARDS
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Total Components", len(components))
-    col2.metric("Total Attributes", len(attributes))
-    col3.metric("Total Relationships", len(relationships))
-    col4.metric("Relationship Attributes", len(relationship_attributes))
+    metrics = [
+        ("🔌", "Total Components", len(components)),
+        ("📋", "Total Attributes", len(attributes)),
+        ("🔗", "Total Relationships", len(relationships)),
+        ("⚙️", "Relationship Attributes", len(relationship_attributes))
+    ]
+
+    for col, metric in zip(
+        [col1, col2, col3, col4],
+        metrics
+    ):
+
+        with col:
+            st.markdown(
+                f"""
+                <div class="metric-card">
+                    <div class="metric-label">
+                        {metric[0]} {metric[1]}
+                    </div>
+                    <div class="metric-value">
+                        {metric[2]}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
     st.success("Excel data connected successfully!")
 
+    # COMPONENT TYPE CHART
 
-# COMPONENTS PAGE
+    st.markdown(
+        '<div class="section-title">📈 Component Analysis</div>',
+        unsafe_allow_html=True
+    )
+
+    if "Component_Type" in components.columns:
+
+        type_counts = (
+            components["Component_Type"]
+            .fillna("Unknown")
+            .value_counts()
+        )
+
+        st.bar_chart(type_counts)
+
+    else:
+        st.info("Component type information is unavailable.")
+
+    # VERIFICATION STATUS
+
+    if "Verification_Status" in components.columns:
+
+        st.markdown(
+            '<div class="section-title">Verification Status</div>',
+            unsafe_allow_html=True
+        )
+
+        status_counts = (
+            components["Verification_Status"]
+            .fillna("Not Specified")
+            .value_counts()
+        )
+
+        st.bar_chart(status_counts)
+
+    st.markdown(
+        """
+        <div class="info-card">
+            <b>About ElectroScan</b><br><br>
+            ElectroScan is an automated system designed to
+            extract electrical components, identify their
+            attributes and organize electrical connections
+            from Single Line Diagrams.
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# ----------------------------------
+# COMPONENTS
+# ----------------------------------
+
 elif page == "Components":
 
-    st.header("🔌 Components Details")
+    st.markdown(
+        '<div class="section-title">🔌 Components Details</div>',
+        unsafe_allow_html=True
+    )
 
-    st.write("List of all identified electrical components.")
+    st.write(
+        "Explore the electrical components identified "
+        "from the Single Line Diagram."
+    )
 
-    search = st.text_input("Search by Component Name or ID")
+    search = st.text_input(
+        "🔍 Search Component",
+        placeholder="Enter component name, ID or type..."
+    )
+
+    filtered_components = components.copy()
 
     if search:
+
         filtered_components = components[
             components.astype(str).apply(
                 lambda row: row.str.contains(
-                    search, case=False, na=False
+                    search,
+                    case=False,
+                    na=False
                 ).any(),
                 axis=1
             )
         ]
 
-        st.dataframe(filtered_components, use_container_width=True)
-
-    else:
-        st.dataframe(components, use_container_width=True)
-
-
-# ATTRIBUTES PAGE
-elif page == "Attributes":
-
-    st.header("📋 Attributes Details")
-
-    st.write("Electrical attributes extracted from the SLD.")
-
-    st.dataframe(attributes, use_container_width=True)
-
-
-# RELATIONSHIPS PAGE
-elif page == "Relationships":
-
-    st.header("🔗 Electrical Relationships")
-
-    st.write(
-        "Connections between electrical components (From → To)."
+    st.info(
+        f"Showing {len(filtered_components)} "
+        f"of {len(components)} components."
     )
 
-    st.dataframe(relationships, use_container_width=True)
+    st.dataframe(
+        filtered_components,
+        use_container_width=True,
+        hide_index=True
+    )
 
 
-# RELATIONSHIP ATTRIBUTES PAGE
+# ----------------------------------
+# ATTRIBUTES
+# ----------------------------------
+
+elif page == "Attributes":
+
+    st.markdown(
+        '<div class="section-title">📋 Attributes Details</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Electrical attributes extracted from the SLD."
+    )
+
+    st.dataframe(
+        attributes,
+        use_container_width=True,
+        hide_index=True
+    )
+
+
+# ----------------------------------
+# RELATIONSHIPS
+# ----------------------------------
+
+elif page == "Relationships":
+
+    st.markdown(
+        '<div class="section-title">🔗 Electrical Relationships</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Explore connections between electrical components "
+        "and their From → To relationships."
+    )
+
+    st.dataframe(
+        relationships,
+        use_container_width=True,
+        hide_index=True
+    )
+
+
+# ----------------------------------
+# RELATIONSHIP ATTRIBUTES
+# ----------------------------------
+
 elif page == "Relationship Attributes":
 
-    st.header("⚙️ Relationship Attributes")
+    st.markdown(
+        '<div class="section-title">⚙️ Relationship Attributes</div>',
+        unsafe_allow_html=True
+    )
 
     st.write(
         "Additional details and specifications associated "
@@ -119,20 +406,49 @@ elif page == "Relationship Attributes":
 
     st.dataframe(
         relationship_attributes,
-        use_container_width=True
+        use_container_width=True,
+        hide_index=True
     )
 
 
-# REPORTS PAGE
+# ----------------------------------
+# REPORTS
+# ----------------------------------
+
 elif page == "Reports":
 
-    st.header("📥 Download Extracted Data")
+    st.markdown(
+        '<div class="section-title">📥 Reports & Downloads</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Download the extracted electrical SLD data "
+        "for further analysis and documentation."
+    )
+
+    st.markdown(
+        """
+        <div class="info-card">
+            <h3>📊 ElectroScan Excel Report</h3>
+            <p>
+                Contains four worksheets:
+                Components, Attributes, Relationships
+                and Relationship Attributes.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     with open(file_path, "rb") as file:
 
         st.download_button(
-            label="Download Excel Report",
+            label="⬇️ Download Excel Report",
             data=file,
             file_name="ElectroScan_Report.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
+
+    st.success("Your Excel report is ready to download!")
+```
