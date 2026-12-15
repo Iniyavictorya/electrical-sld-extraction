@@ -10,7 +10,7 @@ st.set_page_config(
 )
 
 # Load Excel workbook
-file_path = "Electrical_SLD_Extraction.xlsx"
+file_path = "Electrical_SLD_Extraction (1).xlsx"
 
 components = pd.read_excel(file_path, sheet_name="Components")
 attributes = pd.read_excel(file_path, sheet_name="Attributes")
