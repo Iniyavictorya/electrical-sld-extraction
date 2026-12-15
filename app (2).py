@@ -4,7 +4,7 @@ import pandas as pd
 
 # Page configuration
 st.set_page_config(
-    page_title="Electrical SLD Extraction",
+    page_title="ElectroScan",
     page_icon="⚡",
     layout="wide"
 )
