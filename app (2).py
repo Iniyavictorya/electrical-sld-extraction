@@ -343,6 +343,11 @@ if page == "Dashboard":
 # COMPONENTS
 # ----------------------------------
 
+
+# ----------------------------------
+# COMPONENTS
+# ----------------------------------
+
 elif page == "Components":
 
     st.markdown(
@@ -351,21 +356,55 @@ elif page == "Components":
     )
 
     st.write(
-        "Explore the electrical components identified "
-        "from the Single Line Diagram."
+        "Search, filter and explore electrical components "
+        "identified from the Single Line Diagram."
     )
 
+    # SEARCH
     search = st.text_input(
         "🔍 Search Component",
-        placeholder="Enter component name, ID or type..."
+        placeholder="Search by component name or ID..."
     )
 
+    # FILTER OPTIONS
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        component_types = ["All"] + sorted(
+            components["Component_Type"].dropna().unique().tolist()
+        )
+
+        selected_type = st.selectbox(
+            "Component Type",
+            component_types
+        )
+
+    with col2:
+        locations = ["All"] + sorted(
+            components["Location"].dropna().unique().tolist()
+        )
+
+        selected_location = st.selectbox(
+            "Location / Floor",
+            locations
+        )
+
+    with col3:
+        statuses = ["All"] + sorted(
+            components["Verification_Status"].dropna().unique().tolist()
+        )
+
+        selected_status = st.selectbox(
+            "Verification Status",
+            statuses
+        )
+
+    # FILTER DATA
     filtered_components = components.copy()
 
     if search:
-
-        filtered_components = components[
-            components.astype(str).apply(
+        filtered_components = filtered_components[
+            filtered_components.astype(str).apply(
                 lambda row: row.str.contains(
                     search,
                     case=False,
@@ -375,20 +414,51 @@ elif page == "Components":
             )
         ]
 
-    st.info(
-        f"Showing {len(filtered_components)} "
-        f"of {len(components)} components."
+    if selected_type != "All":
+        filtered_components = filtered_components[
+            filtered_components["Component_Type"] == selected_type
+        ]
+
+    if selected_location != "All":
+        filtered_components = filtered_components[
+            filtered_components["Location"] == selected_location
+        ]
+
+    if selected_status != "All":
+        filtered_components = filtered_components[
+            filtered_components["Verification_Status"] == selected_status
+        ]
+
+    # RESULT SUMMARY
+    st.markdown("---")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Matching Components",
+        len(filtered_components)
     )
 
-    st.dataframe(
-        filtered_components,
-        use_container_width=True,
-        hide_index=True
+    col2.metric(
+        "Total Components",
+        len(components)
     )
 
+    # DISPLAY TABLE
+    st.markdown("### 📋 Component Records")
 
-# ----------------------------------
-# ATTRIBUTES
+    if not filtered_components.empty:
+
+        st.dataframe(
+            filtered_components,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.warning("No matching components found. Try different filters.")
+
+
 # ----------------------------------
 
 elif page == "Attributes":
